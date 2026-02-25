@@ -363,6 +363,9 @@ experimental_monorepo_root = true
 
 [monorepo]
 config_roots = ["subapp"]
+
+[tasks.check]
+depends = "//...:check"
 EOF
 
 cat >subapp/mise.toml <<'EOF'
@@ -380,6 +383,11 @@ touch subapp/input.txt
 
 # Run the task from root using monorepo syntax
 assert_contains "mise run //subapp:check" "SUBAPP_PREPARE_OK"
+
+# We should get the same result when running subapp tasks via dependencies:
+touch subapp/input.txt
+rm subapp/deps_marker
+assert_contains "mise run //:check" "SUBAPP_PREPARE_OK"
 
 # Clean up
 rm -rf subapp mise.toml
